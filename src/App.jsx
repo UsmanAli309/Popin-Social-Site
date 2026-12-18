@@ -1,42 +1,55 @@
-import { lazy, Suspense, useState } from 'react';
-import './index.css';
+import { useState } from 'react';
 import Login from './Components/Login';
+import LandingPage from './Components/LandingPage';
 
-const LandingPage = lazy(() => import('./Components/LandingPage'));
-
-const getInitialUser = () => {
+const loadStoredUser = () => {
   try {
-    const saved = localStorage.getItem('popin_active_user');
-    return saved ? JSON.parse(saved) : null;
+    const raw = localStorage.getItem('popin_user');
+    return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 };
 
-const App = () => {
-  const [currentUser, setCurrentUser] = useState(getInitialUser);
+function App() {
+  const [user, setUser] = useState(loadStoredUser);
+  const [showLogin, setShowLogin] = useState(false);
 
-  const handleLoginSuccess = (userData) => {
-    localStorage.setItem('popin_active_user', JSON.stringify(userData));
-    setCurrentUser(userData);
+  const handleLogin = (userData) => {
+    setUser(userData);
+    setShowLogin(false);
+    try {
+      localStorage.setItem('popin_user', JSON.stringify(userData));
+    } catch {
+      // Ignore storage quota errors
+    }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('popin_active_user');
-    setCurrentUser(null);
+    setUser(null);
+    try {
+      localStorage.removeItem('popin_user');
+    } catch {
+      // Ignore storage errors
+    }
   };
 
+  if (showLogin) {
+    return (
+      <Login
+        onLogin={handleLogin}
+        onCancel={() => setShowLogin(false)}
+      />
+    );
+  }
+
   return (
-    <div>
-      <Suspense fallback={null}>
-        {currentUser ? (
-          <LandingPage user={currentUser} onLogout={handleLogout} />
-        ) : (
-          <Login onLoginSuccess={handleLoginSuccess} />
-        )}
-      </Suspense>
-    </div>
+    <LandingPage
+      user={user}
+      onLogout={handleLogout}
+      onOpenLogin={() => setShowLogin(true)}
+    />
   );
-};
+}
 
 export default App;

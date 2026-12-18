@@ -1,8 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import emailjs from '@emailjs/browser';
-// Replace: import Canvas3D from './Canvas3D';
-import { lazy, Suspense } from 'react';
+
 const Canvas3D = lazy(() => import('./Canvas3D'));
 
 const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_x1mpr2g';
@@ -20,7 +19,7 @@ const getSavedUsers = () => {
   }
 };
 
-const Login = ({ onLoginSuccess }) => {
+const Login = ({ onLoginSuccess, onCancel }) => {
   const [mode, setMode] = useState('signup'); // 'signup' | 'login' | '2fa'
   const [prevMode, setPrevMode] = useState('signup');
   const [email, setEmail] = useState('');
@@ -365,13 +364,17 @@ const Login = ({ onLoginSuccess }) => {
       </Suspense>
 
       <header className="pi-header">
-        <div className="pi-logo">
+        <div
+          className="pi-logo"
+          onClick={onCancel ? () => onCancel() : undefined}
+          style={onCancel ? { cursor: 'pointer' } : undefined}
+        >
           Pop<span>In</span>
         </div>
 
         <nav className="pi-nav">
           <a href="#about" onClick={(e) => e.preventDefault()}>About</a>
-          <a href="#home" onClick={(e) => e.preventDefault()}>Home</a>
+          <a href="#home" onClick={(e) => { e.preventDefault(); onCancel?.(); }}>Home</a>
           <a href="#contacts" onClick={(e) => e.preventDefault()}>Contacts</a>
           <a href="#support" onClick={(e) => e.preventDefault()}>Support</a>
         </nav>
@@ -400,7 +403,7 @@ const Login = ({ onLoginSuccess }) => {
           }}
         >
           <a href="#about" onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }} style={{ color: '#fff', textDecoration: 'none' }}>About</a>
-          <a href="#home" onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }} style={{ color: '#fff', textDecoration: 'none' }}>Home</a>
+          <a href="#home" onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); onCancel?.(); }} style={{ color: '#fff', textDecoration: 'none' }}>Home</a>
           <a href="#contacts" onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }} style={{ color: '#fff', textDecoration: 'none' }}>Contacts</a>
           <a href="#support" onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }} style={{ color: '#fff', textDecoration: 'none' }}>Support</a>
         </div>
@@ -668,6 +671,27 @@ const Login = ({ onLoginSuccess }) => {
               </motion.div>
             )}
           </AnimatePresence>
+
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              style={{
+                display: 'block',
+                width: '100%',
+                background: 'transparent',
+                border: 'none',
+                color: '#c4b5fd',
+                fontSize: '12px',
+                cursor: 'pointer',
+                marginTop: '14px',
+                textAlign: 'center',
+                opacity: 0.85,
+              }}
+            >
+              ← Back to Home
+            </button>
+          )}
         </div>
 
         <motion.div
