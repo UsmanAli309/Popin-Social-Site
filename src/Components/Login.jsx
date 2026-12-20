@@ -125,7 +125,7 @@ const Login = ({ onLoginSuccess, onCancel }) => {
       console.error('EmailJS Error:', err);
       setError(
         err?.text ||
-        'Could not send email. In EmailJS -> Email Templates, make sure "To Email" is set to {{email}} and saved!'
+          'Could not send email. In EmailJS -> Email Templates, make sure "To Email" is set to {{email}} and saved!'
       );
     } finally {
       setLoading(false);
@@ -172,7 +172,7 @@ const Login = ({ onLoginSuccess, onCancel }) => {
   // STEP 2: Verify the 6-Digit Code Entered by the User
   const handle2FASubmit = (e) => {
     e.preventDefault();
-    const enteredCode = otp.join('');
+    const enteredCode = otp.join('').trim();
     if (enteredCode.length !== 6) {
       setError('Please enter all 6 digits of your verification code.');
       return;
@@ -183,7 +183,7 @@ const Login = ({ onLoginSuccess, onCancel }) => {
       return;
     }
 
-    if (enteredCode !== generatedOtp) {
+    if (enteredCode !== String(generatedOtp).trim()) {
       setError('Incorrect 6-digit verification code! Please check your email.');
       return;
     }
@@ -191,8 +191,21 @@ const Login = ({ onLoginSuccess, onCancel }) => {
     const cleanEmail = email.trim().toLowerCase();
     const finalName = name.trim() || cleanEmail.split('@')[0] || 'Creator';
 
+    if (typeof onLoginSuccess !== 'function') {
+      setInfoMessage('');
+      setError('App.jsx is missing or misnaming the onLoginSuccess prop.');
+      return;
+    }
+
     setError('');
-    onLoginSuccess({ email: cleanEmail, name: finalName });
+    try {
+      onLoginSuccess({ email: cleanEmail, name: finalName });
+      setInfoMessage('Verified! If you stay on this screen, App.jsx did not close Login.');
+    } catch (err) {
+      console.error('onLoginSuccess error:', err);
+      setInfoMessage('');
+      setError(`App.jsx error: ${err?.message || 'Unknown error'}`);
+    }
   };
 
   return (
@@ -217,12 +230,12 @@ const Login = ({ onLoginSuccess, onCancel }) => {
           right: 0;
           height: 6px;
           background: linear-gradient(90deg, #581c87, #d946ef, #581c87);
-          z-index: 30;
+          z-index: 40;
         }
 
         .pi-header {
           position: relative;
-          z-index: 20;
+          z-index: 30;
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -272,7 +285,7 @@ const Login = ({ onLoginSuccess, onCancel }) => {
 
         .pi-main {
           position: relative;
-          z-index: 10;
+          z-index: 20;
           flex: 1;
           display: flex;
           align-items: center;
@@ -282,6 +295,8 @@ const Login = ({ onLoginSuccess, onCancel }) => {
         }
 
         .pi-form-wrapper {
+          position: relative;
+          z-index: 25;
           width: 100%;
           max-width: 340px;
         }
@@ -392,7 +407,7 @@ const Login = ({ onLoginSuccess, onCancel }) => {
         <div
           style={{
             position: 'relative',
-            zIndex: 25,
+            zIndex: 35,
             display: 'flex',
             justifyContent: 'center',
             gap: '24px',
@@ -737,6 +752,9 @@ const pillInputStyle = {
 };
 
 const whiteSubmitBtnStyle = {
+  position: 'relative',
+  zIndex: 26,
+  pointerEvents: 'auto',
   width: '100%',
   padding: '12px',
   marginTop: '8px',

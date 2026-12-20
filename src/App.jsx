@@ -37,7 +37,7 @@ function App() {
   if (showLogin) {
     return (
       <Login
-        onLogin={handleLogin}
+        onLoginSuccess={handleLogin}
         onCancel={() => setShowLogin(false)}
       />
     );
